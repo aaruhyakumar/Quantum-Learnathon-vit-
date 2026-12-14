@@ -11,13 +11,15 @@
  * Learner experience must remain 100% identical.
  */
 
-import initWasm, {
-  initSync,
-  init_panic_hook,
-  simulate_stabilizer_circuit as simulateWasmStabilizer,
-  simulate_statevector_circuit as simulateWasmStatevector,
-} from '../../wasm/qualution-core/pkg/qualution_core.js';
-import wasmUrl from '../../wasm/qualution-core/pkg/qualution_core_bg.wasm?url';
+// Dynamic WASM module reference (loaded at runtime so missing pkg/ falls back to TS engines)
+let wasmMod: any = null;
+
+async function loadWasmModule(): Promise<any> {
+  if (wasmMod) return wasmMod;
+  const pkgPath = '../../wasm/qualution-core/pkg/qualution_core.js';
+  wasmMod = await import(/* @vite-ignore */ pkgPath);
+  return wasmMod;
+}
 
 import { simulateStabilizerCircuit, type StabilizerSimulationOptions } from './stabilizerEngine';
 import { simulateStatevectorCircuit, type StatevectorSimulationOptions } from './statevectorEngine';
@@ -48,6 +50,7 @@ export async function initWasmCore(): Promise<boolean> {
 
   wasmInitPromise = (async () => {
     try {
+      const mod = await loadWasmModule();
       if (typeof process !== 'undefined' && Boolean(process.versions?.node)) {
         // Node / Vitest testing environment: load bytes directly from filesystem with zero network traffic
         try {
@@ -59,9 +62,9 @@ export async function initWasmCore(): Promise<boolean> {
 
           if (fs.existsSync(wasmFilePath)) {
             const wasmBuffer = fs.readFileSync(wasmFilePath);
-            initSync({ module: new Uint8Array(wasmBuffer) });
+            mod.initSync({ module: new Uint8Array(wasmBuffer) });
             try {
-              init_panic_hook();
+              mod.init_panic_hook?.();
             } catch {}
             wasmReady = true;
             wasmFailed = false;
@@ -74,10 +77,10 @@ export async function initWasmCore(): Promise<boolean> {
       }
 
       if (typeof window !== 'undefined' && typeof window.fetch === 'function') {
-        // Standard Web Browser environment: fetch asset URL
-        await initWasm(wasmUrl);
+        // Standard Web Browser environment: fetch asset URL relative to qualution_core.js
+        await mod.default();
         try {
-          init_panic_hook();
+          mod.init_panic_hook?.();
         } catch {
           // Non-critical hook setup
         }
@@ -110,13 +113,13 @@ export async function initWasmCore(): Promise<boolean> {
  * Synchronous initialization helper when WebAssembly bytes/module are already available.
  */
 export function initWasmSync(module: BufferSource | WebAssembly.Module): boolean {
-  if (forceFailure) {
+  if (forceFailure || !wasmMod?.initSync) {
     return false;
   }
   try {
-    initSync({ module });
+    wasmMod.initSync({ module });
     try {
-      init_panic_hook();
+      wasmMod.init_panic_hook?.();
     } catch {}
     wasmReady = true;
     wasmFailed = false;
@@ -273,7 +276,7 @@ export function executeStabilizerRouted(
       return simulateStabilizerCircuit(circuit, options);
     }
     try {
-      return simulateWasmStabilizer(circuit, shots);
+      return wasmMod.simulate_stabilizer_circuit(circuit, shots);
     } catch (wasmErr) {
       console.warn(
         '[ExecutionRouter] WASM stabilizer simulation failed during runtime. Falling back to TypeScript stabilizer engine:',
@@ -310,7 +313,7 @@ export function executeStatevectorRouted(
       return simulateStatevectorCircuit(circuit, options);
     }
     try {
-      return simulateWasmStatevector(circuit, shots);
+      return wasmMod.simulate_statevector_circuit(circuit, shots);
     } catch (wasmErr) {
       console.warn(
         '[ExecutionRouter] WASM statevector simulation failed during runtime. Falling back to TypeScript statevector engine:',
