@@ -1,5 +1,7 @@
 # Qualution Quantum Studio
 
+**Live App:** [https://quantum-learnathon-nine.vercel.app/](https://quantum-learnathon-nine.vercel.app/)
+
 Interactive, full-stack **Quantum Computing Workbench** combining a visual circuit composer, bidirectional Python/OpenQASM code sync, in-browser **Rust/WebAssembly** simulators, an IBM **Digital Twin** hardware noise & coupling studio (`FakeManilaV2`), **Gate Decomposition & Circuit Synthesis**, and **NVIDIA NIM-powered Circuit Optimization**.
 
 ---
