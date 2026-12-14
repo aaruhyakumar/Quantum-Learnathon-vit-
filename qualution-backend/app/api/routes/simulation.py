@@ -14,7 +14,9 @@ from app.core.config import settings
 from pydantic import BaseModel
 
 from app.schemas.canonical import CanonicalCircuitInput, UnifiedExecutionResultResponse
+from app.schemas.digital_twin import DigitalTwinSimulationResponse
 from app.services.aer_mps_service import aer_mps_service
+from app.services.aer_digital_twin_service import aer_digital_twin_service
 
 router = APIRouter(prefix="/simulate", tags=["Simulation"])
 
@@ -30,6 +32,23 @@ def simulate_mps_endpoint(circuit: CanonicalCircuitInput):
         raise HTTPException(status_code=400, detail=str(ve))
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"MPS simulation error: {str(e)}")
+
+@router.post("/digital-twin", response_model=DigitalTwinSimulationResponse)
+def simulate_digital_twin_endpoint(
+    circuit: CanonicalCircuitInput,
+    backend_name: Optional[str] = Query(default=None, description="Target fake backend name (defaults to fake_manila)")
+):
+    """
+    Execute dual ideal and hardware-calibrated noisy simulation for a digital twin comparison.
+    Runs plain AerSimulator (ideal) and AerSimulator.from_backend (noisy) using an offline IBM fake backend snapshot.
+    Returns both probability distributions, coupling map, T1/T2 properties, and two-qubit gate error rates.
+    """
+    try:
+        return aer_digital_twin_service.simulate(circuit, backend_name=backend_name)
+    except ValueError as ve:
+        raise HTTPException(status_code=400, detail=str(ve))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Digital twin simulation error: {str(e)}")
 
 
 class AsyncJobResponse(BaseModel):
@@ -156,3 +175,4 @@ def simulate_timeline_endpoint(circuit: CircuitRequest):
         raise HTTPException(status_code=400, detail=str(ve))
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Timeline simulation error: {str(e)}")
+

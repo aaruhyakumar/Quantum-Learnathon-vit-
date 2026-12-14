@@ -16,6 +16,7 @@ import initWasm, {
   init_panic_hook,
   simulate_stabilizer_circuit as simulateWasmStabilizer,
   simulate_statevector_circuit as simulateWasmStatevector,
+  compute_distribution_fidelity as computeWasmDistributionFidelity,
 } from '../../wasm/qualution-core/pkg/qualution_core.js';
 import wasmUrl from '../../wasm/qualution-core/pkg/qualution_core_bg.wasm?url';
 
@@ -48,12 +49,16 @@ export async function initWasmCore(): Promise<boolean> {
 
   wasmInitPromise = (async () => {
     try {
-      if (typeof process !== 'undefined' && Boolean(process.versions?.node)) {
+      const nodeProcess = (globalThis as any).process;
+      if (nodeProcess && Boolean(nodeProcess.versions?.node)) {
         // Node / Vitest testing environment: load bytes directly from filesystem with zero network traffic
         try {
-          const fs = await import(/* @vite-ignore */ 'node:fs');
-          const path = await import(/* @vite-ignore */ 'node:path');
-          const { fileURLToPath } = await import(/* @vite-ignore */ 'node:url');
+          const fsMod = ['node', 'fs'].join(':');
+          const pathMod = ['node', 'path'].join(':');
+          const urlMod = ['node', 'url'].join(':');
+          const fs = await import(/* @vite-ignore */ fsMod);
+          const path = await import(/* @vite-ignore */ pathMod);
+          const { fileURLToPath } = await import(/* @vite-ignore */ urlMod);
           const currentDir = path.dirname(fileURLToPath(import.meta.url));
           const wasmFilePath = path.resolve(currentDir, '../../wasm/qualution-core/pkg/qualution_core_bg.wasm');
 
@@ -62,7 +67,9 @@ export async function initWasmCore(): Promise<boolean> {
             initSync({ module: new Uint8Array(wasmBuffer) });
             try {
               init_panic_hook();
-            } catch {}
+            } catch {
+              // Non-critical panic hook setup
+            }
             wasmReady = true;
             wasmFailed = false;
             wasmError = null;
@@ -117,7 +124,9 @@ export function initWasmSync(module: BufferSource | WebAssembly.Module): boolean
     initSync({ module });
     try {
       init_panic_hook();
-    } catch {}
+    } catch {
+      // Non-critical panic hook setup
+    }
     wasmReady = true;
     wasmFailed = false;
     wasmError = null;
@@ -215,7 +224,9 @@ export function getQuantumEnginePreference(): QuantumEngineBackendPreference {
         if (val === 'wasm' || val === 'rust') return 'wasm';
         if (val === 'typescript' || val === 'ts') return 'typescript';
       }
-    } catch {}
+    } catch {
+      // localStorage may be unavailable in restricted environments
+    }
   }
 
   const envVal = (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_QUANTUM_ENGINE_BACKEND)
@@ -244,7 +255,9 @@ export function setQuantumEnginePreference(pref: QuantumEngineBackendPreference 
       } else {
         window.localStorage?.removeItem('qualution_engine_backend');
       }
-    } catch {}
+    } catch {
+      // localStorage may be unavailable in restricted environments
+    }
   }
   console.log(`[WasmManager] Quantum simulation engine preference set to: ${pref ?? 'default (typescript)'}`);
 }
@@ -328,4 +341,18 @@ export function executeStatevectorRouted(
 
   // TypeScript Engine Execution
   return simulateStatevectorCircuit(circuit, options);
+}
+
+/**
+ * Computes classical distribution fidelity via the Rust WASM module.
+ * Throws an error if WASM is not loaded or ready.
+ */
+export function computeFidelityViaWasm(
+  ideal: Record<string, number>,
+  noisy: Record<string, number>
+): number {
+  if (!isWasmAvailable()) {
+    throw new Error('WebAssembly core is not initialized or available.');
+  }
+  return computeWasmDistributionFidelity(ideal, noisy);
 }

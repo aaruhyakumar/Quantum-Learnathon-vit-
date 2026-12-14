@@ -58,7 +58,7 @@ class Settings(BaseSettings):
     PORTAL_ANONYMIZE_COMMUNITY_AUTHORS: bool = False
 
     # NVIDIA NIM Provider Configuration
-    NVIDIA_MODEL: str = "nvidia/nemotron-3-super-120b-a12b"
+    NVIDIA_MODEL: str = "nvidia/nemotron-3.5-lightning-30b-a3b"
     NVIDIA_BASE_URL: str = "https://integrate.api.nvidia.com/v1"
     NVIDIA_CONNECT_TIMEOUT: float = 10.0
     NVIDIA_READ_TIMEOUT: float = 35.0

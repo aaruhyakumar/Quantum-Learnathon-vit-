@@ -136,3 +136,37 @@ export async function parseCode(framework: 'qiskit' | 'pennylane' | 'cirq' | 'op
   }
 }
 
+import type { DigitalTwinBackendResponse } from '../features/circuit/digitalTwinTypes';
+
+export async function runDigitalTwinSimulation(
+  circuit: CircuitRequest,
+  backendName: string = 'fake_manila'
+): Promise<DigitalTwinBackendResponse> {
+    const measurements = (circuit.gates || [])
+      .filter((g) => ((g as any).type || g.gate || '').toLowerCase() === 'measure')
+      .map((g) => ({ qubit: g.targets[0], classical_bit: g.targets[0] }));
+    const payload = {
+      qubits: circuit.qubits,
+      classical_bits: circuit.classical_bits,
+      gates: (circuit.gates || []).map((g, idx) => ({
+        id: g.id || `g_${idx}`,
+        type: (g as any).type || g.gate,
+        targets: g.targets,
+        column: g.column ?? idx,
+        angle: g.angle,
+      })),
+      measurements,
+      measure: measurements.length === 0 ? true : (circuit.measure ?? true),
+      shots: circuit.shots || 1000,
+    };
+
+  return await apiClient<DigitalTwinBackendResponse>(
+    `/simulate/digital-twin?backend_name=${encodeURIComponent(backendName)}`,
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+

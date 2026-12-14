@@ -216,3 +216,7 @@ export interface CircuitRunResponse {
   execution_time_ms: number;
   transpiled_instructions?: Gate[] | null;
 }
+
+// ── 4. Digital Twin Comparison & Fidelity Contract ───────────────────────
+
+export * from './digitalTwinTypes';

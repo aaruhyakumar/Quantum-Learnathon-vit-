@@ -25,6 +25,7 @@ class CanonicalCircuitInput(BaseModel):
     # MPS-specific optional parameters
     max_bond_dimension: Optional[int] = Field(None, ge=1, description="Max MPS bond dimension cutoff")
     truncation_threshold: Optional[float] = Field(None, ge=0.0, description="Singular value truncation threshold")
+    backend_name: Optional[str] = Field(None, description="Optional target backend name (e.g. for digital twin simulation)")
 
 class ComplexAmplitude(BaseModel):
     real: float

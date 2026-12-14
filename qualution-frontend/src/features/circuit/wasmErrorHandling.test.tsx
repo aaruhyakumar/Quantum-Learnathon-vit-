@@ -345,6 +345,7 @@ describe('Phase 10: WASM Engine Error Handling & Panic Resilience Regression Sui
           simulationResult={null}
           executionState={errorState}
           qubitCount={2}
+          selectedGate={null}
           onRetryRun={() => {}}
         />
       );

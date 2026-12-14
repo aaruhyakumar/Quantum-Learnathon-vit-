@@ -1,9 +1,8 @@
 import React from 'react';
 import { render, screen, act } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
-import { MetricsView } from './MetricsView';
+import { MetricsView, type VerificationTableRow } from './MetricsView';
 import type { CircuitMetricsResponse, CircuitRunRoutingSummary } from '../../features/circuit/types';
-import type { VerificationTableRow } from '../../features/teaching/lessons/sprint-02/groverVerification';
 
 const mockMetrics: CircuitMetricsResponse = {
   qubit_count: 3,

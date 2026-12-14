@@ -53,9 +53,9 @@ def analyze_circuit_endpoint(circuit: CircuitRequest):
 @router.post("/optimize", response_model=OptimizationResponse)
 def optimize_circuit_endpoint(circuit: CircuitRequest):
     """
-    Apply deterministic optimization rewrite passes, verify mathematical equivalence, and quantify improvements.
+    Apply deterministic and NVIDIA-assisted optimization passes, verify mathematical equivalence, and quantify improvements.
     """
-    return optimization_service.optimize_circuit(circuit)
+    return optimization_service.optimize_circuit(circuit, use_nvidia=True)
 
 @router.post("/run", response_model=CircuitRunResponse)
 def run_unified_circuit_workflow(request: CircuitRunRequest):

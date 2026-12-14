@@ -1,7 +1,16 @@
+import os
 from qiskit.quantum_info import Operator
 from app.schemas.circuit import CircuitRequest
 from app.services.qiskit_service import to_qiskit_circuit
-from app.core.config import settings
+
+
+def _max_opt_qubits() -> int:
+    try:
+        from app.core.config import settings
+        return settings.MAX_OPTIMIZATION_QUBITS
+    except Exception:
+        return int(os.getenv("MAX_OPTIMIZATION_QUBITS", "10"))
+
 
 class CorrectnessVerifier:
     @staticmethod
@@ -15,10 +24,11 @@ class CorrectnessVerifier:
             return False
 
         # Guard against exponential matrix allocation on large circuits
-        if original.qubits > settings.MAX_OPTIMIZATION_QUBITS:
+        max_qubits = _max_opt_qubits()
+        if original.qubits > max_qubits:
             raise ValueError(
                 f"Circuit ({original.qubits} qubits) exceeds maximum formal verification limit "
-                f"({settings.MAX_OPTIMIZATION_QUBITS} qubits)."
+                f"({max_qubits} qubits)."
             )
 
         # Filter out non-unitary operations for formal unitary matrix equivalence check

@@ -7,7 +7,7 @@
  * Logs errors to console for debugging and can be extended to send to error tracking service.
  */
 
-import React, { Component, ErrorInfo, ReactNode } from 'react';
+import React, { Component, type ErrorInfo, type ReactNode } from 'react';
 import { AlertTriangle, RefreshCcw, Home } from 'lucide-react';
 import './ErrorBoundary.css';
 

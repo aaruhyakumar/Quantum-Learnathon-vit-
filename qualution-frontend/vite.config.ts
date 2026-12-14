@@ -2,9 +2,13 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
+const basePath = process.env.VERCEL
+  ? '/'
+  : process.env.VITE_BASE_PATH || '/Quantum-Learnathon-vit-/';
+
 // https://vitejs.dev/config/ - Qualution Studio
 export default defineConfig({
-  base: '/Quantum-Learnathon-vit-/',
+  base: basePath,
   plugins: [
     react(),
     VitePWA({

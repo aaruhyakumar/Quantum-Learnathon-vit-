@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.gzip import GZipMiddleware
-from app.api.routes import health, circuits, simulation, backends, benchmark, codegen, codeparse, auth, onboarding, synthesis
+from app.api.routes import health, circuits, simulation, backends, benchmark, codegen, codeparse, auth, onboarding, synthesis, ai
 from app.core.config import settings
 
 @asynccontextmanager
@@ -41,4 +41,5 @@ app.include_router(codeparse.router, prefix="/api/v1")
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(onboarding.router, prefix="/api/v1")
 app.include_router(synthesis.router, prefix="/api/v1")
+app.include_router(ai.router, prefix="/api/v1")
 

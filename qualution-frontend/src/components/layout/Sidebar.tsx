@@ -7,9 +7,6 @@ import {
   X,
   Grid,
   List,
-  Plus,
-  Minus,
-  Trash2,
   PanelLeftClose,
   PanelLeftOpen,
 } from 'lucide-react';
@@ -206,48 +203,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           )}
         </div>
       )}
-
-      {/* ── Wire & Circuit Action Toolbar ── */}
-      <div className="ibm-wire-toolbar" data-testid="wire-toolbar">
-        <button
-          type="button"
-          className="ibm-wire-btn"
-          onClick={() => !isInspectMode && onAddWire?.()}
-          disabled={isInspectMode}
-          title="Add Qubit Wire"
-          aria-label="Add Wire"
-          data-testid="btn-add-wire"
-        >
-          <Plus size={12} />
-          <span>Add wire</span>
-        </button>
-
-        <button
-          type="button"
-          className="ibm-wire-btn"
-          onClick={() => !isInspectMode && onRemoveWire?.()}
-          disabled={isInspectMode}
-          title="Remove Qubit Wire"
-          aria-label="Remove Wire"
-          data-testid="btn-remove-wire"
-        >
-          <Minus size={12} />
-          <span>Remove wire</span>
-        </button>
-
-        <button
-          type="button"
-          className="ibm-wire-btn ibm-btn-clear"
-          onClick={() => !isInspectMode && onClearCircuit?.()}
-          disabled={isInspectMode}
-          title="Clear all gates"
-          aria-label="Clear Circuit"
-          data-testid="btn-clear-circuit"
-        >
-          <Trash2 size={12} />
-          <span>Clear</span>
-        </button>
-      </div>
 
       {/* ── Operations Grid ─────────────────────────────────────── */}
       <div className="ibm-palette-content">

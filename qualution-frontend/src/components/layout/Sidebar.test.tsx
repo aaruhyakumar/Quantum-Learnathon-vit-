@@ -2,18 +2,15 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { Sidebar } from './Sidebar';
 
-describe('Sidebar Component — Operations Palette & Wire Controls', () => {
-  it('renders Operations title, wire controls, and gate grid', () => {
-    const onAddWire = vi.fn();
-    const onRemoveWire = vi.fn();
-    const onClearCircuit = vi.fn();
+describe('Sidebar Component — Operations Palette', () => {
+  it('renders Operations title without wire controls (kept on canvas toolbar)', () => {
     const onInsertGate = vi.fn();
 
     render(
       <Sidebar
-        onAddWire={onAddWire}
-        onRemoveWire={onRemoveWire}
-        onClearCircuit={onClearCircuit}
+        onAddWire={vi.fn()}
+        onRemoveWire={vi.fn()}
+        onClearCircuit={vi.fn()}
         onInsertGate={onInsertGate}
       />
     );
@@ -21,24 +18,10 @@ describe('Sidebar Component — Operations Palette & Wire Controls', () => {
     // Operations title
     expect(screen.getByText('Operations')).toBeInTheDocument();
 
-    // Wire toolbar buttons
-    const addWireBtn = screen.getByTestId('btn-add-wire');
-    const removeWireBtn = screen.getByTestId('btn-remove-wire');
-    const clearBtn = screen.getByTestId('btn-clear-circuit');
-
-    expect(addWireBtn).toBeInTheDocument();
-    expect(removeWireBtn).toBeInTheDocument();
-    expect(clearBtn).toBeInTheDocument();
-
-    // Trigger wire actions
-    fireEvent.click(addWireBtn);
-    expect(onAddWire).toHaveBeenCalledTimes(1);
-
-    fireEvent.click(removeWireBtn);
-    expect(onRemoveWire).toHaveBeenCalledTimes(1);
-
-    fireEvent.click(clearBtn);
-    expect(onClearCircuit).toHaveBeenCalledTimes(1);
+    // Wire controls are intentionally excluded from Sidebar Operations panel
+    expect(screen.queryByTestId('btn-add-wire')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('btn-remove-wire')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('btn-clear-circuit')).not.toBeInTheDocument();
   });
 
   it('renders standard IBM operations like H, X (⊕), CX, T, Z, RX, RY, S and triggers double-click insertion', () => {

@@ -256,7 +256,7 @@ export const DecompositionSynthesisModal: React.FC<DecompositionSynthesisModalPr
       <div className="synth-modal-card">
         <div className="synth-modal-header">
           <div className="synth-title-wrap">
-            <Cpu size={18} color="#00f2ff" />
+            <Cpu size={18} className="synth-title-icon" />
             <div>
               <h2>Gate Decomposition &amp; Automated Circuit Synthesis</h2>
               <p>Compile high-level unitaries into native hardware basis gates or synthesize circuits from math.</p>

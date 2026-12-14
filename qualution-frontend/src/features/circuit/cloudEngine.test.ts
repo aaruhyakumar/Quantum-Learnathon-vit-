@@ -21,6 +21,7 @@ describe('Phase 9: Honest Cloud / QPU Interface Contract', () => {
         { id: 'g0', type: 'h', targets: [0], column: 0 },
         { id: 'g1', type: 'rx', targets: [1], column: 0, angle: 0.8 },
       ],
+      measurements: [],
       shots: 2048,
     };
 
@@ -77,6 +78,7 @@ describe('Phase 9: Honest Cloud / QPU Interface Contract', () => {
         { id: 'g1', type: 'rx', targets: [0], column: 1, angle: Math.PI / 7 },
         { id: 'g2', type: 't', targets: [1], column: 1 },
       ],
+      measurements: [],
       shots: 1024,
     };
 

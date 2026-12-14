@@ -1,41 +1,20 @@
-import React, { useState } from 'react';
+import React from 'react';
 
 /**
- * AuthBadge — Super Mario Quantum Guide prominently displayed in 16-bit arcade glory.
+ * AuthBadge — Clean Quantum Workbench emblem.
  */
-export const AuthBadge: React.FC = () => {
-  const [jumping, setJumping] = useState(false);
-
-  const handleClick = () => {
-    setJumping(true);
-    setTimeout(() => setJumping(false), 450);
-  };
-
-  return (
-    <div className="auth-ref-badge-container">
-      {/* Radiant golden halo behind Mario */}
-      <div className="auth-ref-flare" />
-
-      {/* Mascot Avatar Container — 16-Bit Mario with Coin Pill */}
-      <div
-        className={`auth-ref-badge ${jumping ? 'mario-jump-action' : ''}`}
-        onClick={handleClick}
-        title="Mario Quantum Guide — Click to Jump!"
-        style={{ cursor: 'pointer' }}
-      >
-        <img
-          src={jumping ? '/mario/Mario_Big_Jump.png' : '/mario/Mario_Big_Idle.png'}
-          alt="Mario Quantum Guide"
-          className="auth-mario-avatar-img"
-        />
-        <div className="auth-mario-coin-badge">
-          <img src="/mario/Coin.png" alt="" className="auth-mario-coin-icon" />
-          <span>1-UP</span>
-        </div>
-      </div>
+export const AuthBadge: React.FC = () => (
+  <div className="auth-ref-badge-container">
+    <div className="auth-ref-badge" title="Qualution Quantum Workbench">
+      <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+        <circle cx="20" cy="20" r="16" fill="none" stroke="var(--wb-status-cyan, #1192e8)" strokeWidth="2" />
+        <ellipse cx="20" cy="20" rx="14" ry="6" fill="none" stroke="var(--wb-accent, #0f62fe)" strokeWidth="1.5" transform="rotate(35 20 20)" />
+        <ellipse cx="20" cy="20" rx="14" ry="6" fill="none" stroke="var(--wb-accent, #0f62fe)" strokeWidth="1.5" transform="rotate(-35 20 20)" />
+        <circle cx="20" cy="20" r="3" fill="var(--wb-status-cyan, #1192e8)" />
+      </svg>
     </div>
-  );
-};
+  </div>
+);
 
 /**
  * Google 4-color 'G' icon

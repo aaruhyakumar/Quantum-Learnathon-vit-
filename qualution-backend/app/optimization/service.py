@@ -1,3 +1,4 @@
+import os
 import time
 from typing import List
 from app.schemas.circuit import CircuitRequest
@@ -6,10 +7,18 @@ from app.optimization.models import OptimizationResponse, OptimizationImprovemen
 from app.optimization.engine import optimization_engine
 from app.optimization.verifier import correctness_verifier
 from app.services.circuit_metrics_service import circuit_metrics_service
-from app.core.config import settings
+
+
+def _max_opt_iterations() -> int:
+    try:
+        from app.core.config import settings
+        return settings.MAX_OPTIMIZATION_ITERATIONS
+    except Exception:
+        return int(os.getenv("MAX_OPTIMIZATION_ITERATIONS", "10"))
+
 
 class OptimizationService:
-    def optimize_circuit(self, circuit: CircuitRequest) -> OptimizationResponse:
+    def optimize_circuit(self, circuit: CircuitRequest, use_nvidia: bool = False) -> OptimizationResponse:
         """
         Run optimization passes, formally verify mathematical equivalence,
         and calculate quantified before/after improvements.
@@ -22,7 +31,7 @@ class OptimizationService:
 
         # 2. Run deterministic rewrite passes
         new_gates, changed, passes_applied, explanations = optimization_engine.optimize_gates(
-            circuit.gates, max_iterations=settings.MAX_OPTIMIZATION_ITERATIONS
+            circuit.gates, max_iterations=_max_opt_iterations()
         )
 
         optimized_circuit = circuit.model_copy(update={"gates": new_gates})
@@ -47,12 +56,25 @@ class OptimizationService:
                 explanations = ["Optimization rejected: generated circuit failed mathematical equivalence verification."]
         else:
             correctness_verified = True
-            if not explanations:
-                explanations = [
-                    "Circuit is already optimal under current rewrite rules: "
-                    "No self-inverse cancellations (H-H, X-X, CX-CX), mergeable rotation angles, "
-                    "or zero-angle identity gates were detected. Circuit is at its minimal verified depth."
-                ]
+
+        # 3b. Optional NVIDIA NIM algebraic optimization pass (formally verified before acceptance)
+        if use_nvidia and correctness_verified and len(optimized_circuit.gates) >= 2:
+            from app.services.nvidia_optimize_service import nvidia_optimize_service
+
+            nv_result = nvidia_optimize_service.propose_circuit_optimization(circuit, optimized_circuit.gates)
+            if nv_result is not None:
+                nv_gates, nv_reason = nv_result
+                optimized_circuit = circuit.model_copy(update={"gates": nv_gates})
+                changed = True
+                passes_applied.append("nvidia_nim_algebraic")
+                explanations.append(f"NVIDIA AI Optimization: {nv_reason}")
+
+        if not changed and correctness_verified and not explanations:
+            explanations = [
+                "Circuit is already optimal under current rewrite rules: "
+                "No self-inverse cancellations (H-H, X-X, CX-CX), mergeable rotation angles, "
+                "or zero-angle identity gates were detected. Circuit is at its minimal verified depth."
+            ]
 
         # 4. Analyze optimized metrics
         opt_dict = circuit_metrics_service.analyze_circuit(optimized_circuit)

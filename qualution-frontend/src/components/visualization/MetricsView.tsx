@@ -1,6 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { CircuitMetricsResponse, CircuitRunRoutingSummary } from '../../features/circuit/types';
-import type { VerificationTableRow } from '../../features/teaching/lessons/sprint-02/groverVerification';
+
+export interface VerificationTableRow {
+  metric: string;
+  value: string;
+  requirement: string;
+  status: 'PASS' | 'FAIL';
+}
 import {
   AlertTriangle,
   Cpu,

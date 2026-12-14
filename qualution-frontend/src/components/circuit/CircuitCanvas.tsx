@@ -12,7 +12,8 @@ import {
   toCanonicalCircuitState,
   fromCanonicalCircuitState,
 } from '../../features/circuit/circuitEngine';
-import { Trash2, Plus, Minus, Undo2, Redo2, ZoomIn, ZoomOut, Layers, AlignLeft, Grid, HelpCircle, X } from 'lucide-react';
+import { Trash2, Plus, Minus, Undo2, Redo2, ZoomIn, ZoomOut, Layers, AlignLeft, Grid, HelpCircle, X, Cpu } from 'lucide-react';
+import { DigitalTwinTopologyOverlay } from './DigitalTwinTopologyOverlay';
 import './CircuitCanvas.css';
 
 interface CircuitCanvasProps {
@@ -39,6 +40,10 @@ interface CircuitCanvasProps {
   /** Controlled inspect mode state and toggle callback */
   isInspectMode?: boolean;
   onToggleInspectMode?: (enabled: boolean) => void;
+  /** Digital Twin hardware topology mirror overlay */
+  isMirrorTopologyOpen?: boolean;
+  onToggleMirrorTopology?: (open: boolean) => void;
+  onOpenTwinComparison?: () => void;
 }
 
 const MIN_COLUMNS = 16;
@@ -68,11 +73,35 @@ export const CircuitCanvas: React.FC<CircuitCanvasProps> = ({
   isCircuitFadedOut = false,
   isInspectMode: propIsInspectMode,
   onToggleInspectMode,
+  isMirrorTopologyOpen: propIsMirrorTopologyOpen,
+  onToggleMirrorTopology,
+  onOpenTwinComparison,
 }) => {
   const isLocked = Boolean(propIsLocked || lockMode === 'locked');
   const [alignmentMode, setAlignmentMode] = useState<AlignmentMode>('compact');
   const [internalInspectMode, setInternalInspectMode] = useState<boolean>(false);
   const isInspectMode = propIsInspectMode !== undefined ? propIsInspectMode : internalInspectMode;
+
+  const [internalMirrorTopologyOpen, setInternalMirrorTopologyOpen] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      const search = window.location.search;
+      const hash = window.location.hash;
+      return (
+        search.includes('mirrorTopology=true') ||
+        search.includes('demo=non-adjacent') ||
+        search.includes('topology-demo') ||
+        hash.includes('demo=non-adjacent')
+      );
+    }
+    return false;
+  });
+  const isMirrorTopologyOpen = propIsMirrorTopologyOpen !== undefined ? propIsMirrorTopologyOpen : internalMirrorTopologyOpen;
+
+  const handleToggleMirrorTopology = () => {
+    const next = !isMirrorTopologyOpen;
+    setInternalMirrorTopologyOpen(next);
+    onToggleMirrorTopology?.(next);
+  };
 
   const handleToggleInspectMode = (checked: boolean) => {
     setInternalInspectMode(checked);
@@ -229,7 +258,6 @@ export const CircuitCanvas: React.FC<CircuitCanvasProps> = ({
         if (shifted.every((t) => t >= 0 && t < circuit.qubits)) {
           newTargets = shifted;
         } else {
-          // Reassign control/first wire to targetQubit if within range and distinct
           const fallbackOther = movingGate.targets[1] === targetQubit ? movingGate.targets[0] : movingGate.targets[1];
           if (fallbackOther !== targetQubit) {
             newTargets = [targetQubit, fallbackOther];
@@ -529,6 +557,20 @@ export const CircuitCanvas: React.FC<CircuitCanvasProps> = ({
             <span className="switch-label">Inspect</span>
           </label>
 
+          {/* Mirror Fake Manila Hardware Topology Toggle Button */}
+          <button
+            type="button"
+            className={`btn-toolbar-topology-mirror ${isMirrorTopologyOpen ? 'active' : ''}`}
+            onClick={handleToggleMirrorTopology}
+            data-testid="mirror-topology-toggle-btn"
+            aria-label="Mirror Fake Manila Topology"
+            aria-pressed={isMirrorTopologyOpen}
+            title="Mirror real IBM hardware topology and show physical qubit routing"
+          >
+            <Cpu size={13} />
+            {isMirrorTopologyOpen && <span className="active-dot" />}
+          </button>
+
           {/* Circuit Zoom Controls (Test hook, visually hidden for clean toolbar; floating HUD is in bottom-right) */}
           <div className="canvas-toolbar-zoom visually-hidden-test" data-testid="circuit-zoom-controls" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)' }}>
             <button
@@ -751,8 +793,8 @@ export const CircuitCanvas: React.FC<CircuitCanvasProps> = ({
                         aria-label="Gate angle radians"
                         style={{
                           width: '62px',
-                          background: 'rgba(15, 23, 42, 0.7)',
-                          border: '1px solid rgba(148, 163, 184, 0.35)',
+                          background: 'var(--wb-bg-canvas, rgba(15, 23, 42, 0.7))',
+                          border: '1px solid var(--wb-border-strong, rgba(148, 163, 184, 0.35))',
                           color: 'inherit',
                           borderRadius: '4px',
                           padding: '2px 4px',
@@ -796,7 +838,7 @@ export const CircuitCanvas: React.FC<CircuitCanvasProps> = ({
                               padding: '1px 5px',
                               fontSize: '10px',
                               borderRadius: '3px',
-                              border: '1px solid rgba(148, 163, 184, 0.3)',
+                              border: '1px solid var(--wb-border-strong, rgba(148, 163, 184, 0.3))',
                               background:
                                 Math.abs((inspectedGate.angle ?? Math.PI / 2) - preset.val) < 1e-3
                                   ? 'rgba(0, 242, 255, 0.25)'
@@ -957,6 +999,17 @@ export const CircuitCanvas: React.FC<CircuitCanvasProps> = ({
           <div className="ambient-quantum-glow-secondary" />
           <div className="ambient-quantum-grid-lines" />
         </div>
+
+        {/* Mirror Fake Manila Hardware Topology Overlay */}
+        {isMirrorTopologyOpen && (
+          <DigitalTwinTopologyOverlay
+            isOpen={isMirrorTopologyOpen}
+            onClose={() => handleToggleMirrorTopology()}
+            circuit={circuit}
+            backendName="fake_manila"
+            onOpenComparison={onOpenTwinComparison}
+          />
+        )}
 
         <CircuitRenderer
           circuit={circuit}

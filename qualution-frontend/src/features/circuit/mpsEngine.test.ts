@@ -24,6 +24,7 @@ describe('Phase 8: Matrix Product State (MPS) Simulation Path', () => {
         { id: 'g2', type: 'rx', targets: [0], column: 1, angle: 0.4 },
         { id: 'g3', type: 'cx', targets: [0, 1], column: 2 },
       ],
+      measurements: [],
       shots: 1000,
     };
 
@@ -71,6 +72,7 @@ describe('Phase 8: Matrix Product State (MPS) Simulation Path', () => {
     const circuit30: CanonicalCircuit = {
       qubits: 30,
       gates,
+      measurements: [],
       shots: 1000,
     };
 
@@ -99,6 +101,7 @@ describe('Phase 8: Matrix Product State (MPS) Simulation Path', () => {
         { id: 'g1', type: 'rx', targets: [1], column: 0, angle: 0.7 },
         { id: 'g2', type: 'cx', targets: [0, 1], column: 1 },
       ],
+      measurements: [],
       shots: 1000,
     };
 
@@ -127,6 +130,7 @@ describe('Phase 8: Matrix Product State (MPS) Simulation Path', () => {
         { id: 'cx1', type: 'cx', targets: [0, 1], column: 1 },
         { id: 'cx2', type: 'cx', targets: [1, 2], column: 2 },
       ],
+      measurements: [],
       shots: 1000,
     };
 
@@ -159,6 +163,7 @@ describe('Phase 8: Matrix Product State (MPS) Simulation Path', () => {
     const circuit: CanonicalCircuit = {
       qubits: 25,
       gates: [{ id: 'g0', type: 'h', targets: [0], column: 0 }],
+      measurements: [],
     };
 
     // Point to non-existent port 59999

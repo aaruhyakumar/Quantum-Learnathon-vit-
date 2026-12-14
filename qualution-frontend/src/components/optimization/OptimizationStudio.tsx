@@ -162,7 +162,7 @@ export const OptimizationStudio: React.FC<OptimizationStudioProps> = ({
                       <div className="verify-content">
                         <span className="verify-title">✓ Formal Equivalence Verified</span>
                         <span className="verify-desc">
-                          The optimized candidate is mathematically proven equivalent to your original circuit up to a global phase ($U_{'{opt}'} = e^{'{i\\phi}'} U_{'{orig}'}$).
+                          The optimized candidate is mathematically proven equivalent to your original circuit up to a global phase (U<sub>opt</sub> = e<sup>iφ</sup> U<sub>orig</sub>).
                         </span>
                       </div>
                     </>

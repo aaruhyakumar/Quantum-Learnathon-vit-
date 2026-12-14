@@ -31,25 +31,16 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   selectedStepIdx: controlledStepIdx,
   onStepChange: controlledOnStepChange,
 }) => {
-  if (!timeline || !Array.isArray(timeline.steps) || timeline.steps.length === 0) {
-    return (
-      <div className="timeline-view-container ibm-timeline-theme" data-testid="timeline-empty">
-        <div style={{ padding: '32px', textAlign: 'center', color: '#94a3b8' }}>
-          <p>No timeline simulation steps available.</p>
-        </div>
-      </div>
-    );
-  }
-
-  const [internalStepIdx, setInternalStepIdx] = useState<number>(Math.max(0, timeline.steps.length - 1));
+  const steps = timeline?.steps ?? [];
+  const [internalStepIdx, setInternalStepIdx] = useState<number>(Math.max(0, steps.length - 1));
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [speed, setSpeed] = useState<PlaybackSpeed>(1.0);
   const playTimerRef = useRef<number | null>(null);
 
   const selectedStepIdx = controlledStepIdx !== undefined ? controlledStepIdx : internalStepIdx;
-  const currentStep = timeline.steps[selectedStepIdx] || timeline.steps[0] || { step: 0, operation: 'initial', qubits: [], statevector: [], probabilities: {} };
-  const prevStep = selectedStepIdx > 0 ? timeline.steps[selectedStepIdx - 1] : null;
-  const maxIdx = Math.max(0, timeline.steps.length - 1);
+  const currentStep = steps[selectedStepIdx] || steps[0] || { step: 0, operation: 'initial', qubits: [], statevector: [], probabilities: {} };
+  const prevStep = selectedStepIdx > 0 ? steps[selectedStepIdx - 1] : null;
+  const maxIdx = Math.max(0, steps.length - 1);
 
   const handleStepChange = (idx: number) => {
     if (controlledOnStepChange) {
@@ -57,7 +48,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
     } else {
       setInternalStepIdx(idx);
     }
-    const stepObj = timeline.steps[idx];
+    const stepObj = steps[idx];
     if (stepObj && stepObj.step > 0 && onSelectGateByTimelineStep) {
       onSelectGateByTimelineStep(stepObj.operation, stepObj.qubits);
     }
@@ -95,6 +86,16 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   useEffect(() => {
     setIsPlaying(false);
   }, [timeline]);
+
+  if (!timeline || !Array.isArray(timeline.steps) || timeline.steps.length === 0) {
+    return (
+      <div className="timeline-view-container ibm-timeline-theme" data-testid="timeline-empty">
+        <div style={{ padding: '32px', textAlign: 'center', color: '#94a3b8' }}>
+          <p>No timeline simulation steps available.</p>
+        </div>
+      </div>
+    );
+  }
 
   const togglePlay = () => {
     if (!isPlaying && selectedStepIdx >= maxIdx) {

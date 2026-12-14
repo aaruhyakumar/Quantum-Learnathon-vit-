@@ -140,6 +140,7 @@ describe('Supporting Router & Resource Guard Functions Parity (TS vs WASM)', () 
           { id: 'g12', type: 'barrier', targets: [0], column: 6 },
           { id: 'g13', type: 'reset', targets: [1], column: 7 },
         ],
+        measurements: [],
       };
 
       expect(isCliffordCompatible(allPrimitivesCircuit)).toBe(true);
@@ -170,6 +171,7 @@ describe('Supporting Router & Resource Guard Functions Parity (TS vs WASM)', () 
           { id: 'g1', type: 't', targets: [0], column: 1 },
           { id: 'g2', type: 'h', targets: [0], column: 2 },
         ],
+        measurements: [],
       };
 
       expect(isCliffordCompatible(canonicalWithT)).toBe(false);

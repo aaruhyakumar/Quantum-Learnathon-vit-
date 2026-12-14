@@ -37,7 +37,7 @@ interface CommandPaletteProps {
   onUndo: () => void;
   onRedo: () => void;
   onDeleteSelectedGate: () => void;
-  onSelectTab: (tab: 'results' | 'state' | 'bloch' | 'timeline' | 'metrics' | 'learn' | 'theory') => void;
+  onSelectTab: (tab: 'results' | 'state' | 'bloch' | 'timeline' | 'metrics' | 'learn') => void;
   onSelectBackend: (backend: string) => void;
   onSyncCode: () => void;
   onOptimize: () => void;
@@ -300,17 +300,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       icon: Gauge,
       action: () => {
         onSelectTab('metrics');
-        onClose();
-      },
-    },
-    {
-      id: 'nav-theory',
-      label: 'Open Theory Explorer',
-      category: 'Navigation',
-      icon: BookOpen,
-      shortcut: 'Alt+T',
-      action: () => {
-        onSelectTab('theory');
         onClose();
       },
     },

@@ -808,7 +808,7 @@ export const Header: React.FC<HeaderProps> = ({
                       onClick={() => { onOpenTopology(); setActiveMenu(null); }}
                       data-testid="view-menu-topology"
                     >
-                      <span>Hardware Topology &amp; Routing…</span>
+                      <span>Hardware Topology &amp; Digital Twin…</span>
                     </button>
                   )}
                   {onOpenPuzzles && (
@@ -1006,7 +1006,7 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               className="ibm-save-file-btn ibm-header-topology-btn"
               onClick={onOpenTopology}
-              title="Hardware Coupling Topology & Transpilation"
+              title="Hardware Coupling Topology & Digital Twin"
               data-testid="header-topology-btn"
             >
               <Cpu size={14} className="ibm-save-icon" />
